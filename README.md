@@ -6,6 +6,7 @@
 
 **终端、文件传输、服务器监控，都在一个窗口里的 Windows SSH 客户端**
 
+[![下载](https://img.shields.io/github/v/release/TyrayLabs/ShellRover?style=for-the-badge&label=%E4%B8%8B%E8%BD%BD&color=2997FF)](https://github.com/TyrayLabs/ShellRover/releases/latest)
 ![平台](https://img.shields.io/badge/平台-Windows-0078D4?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-2024-B7410E?style=for-the-badge&logo=rust&logoColor=white)
@@ -78,15 +79,17 @@
 
 <h2 id="quick-start">🚀 快速开始</h2>
 
-目前需要从源码运行。先装好 [nsh](https://nsh.dev/docs/) 0.11 和 Rust（MSVC 工具链），然后在仓库根目录执行：
+到 [Releases](https://github.com/TyrayLabs/ShellRover/releases/latest) 下载最新版，任选一种：
 
-```sh
-nsh run
-```
+- **安装版**（`setup.exe`）：只为当前用户安装，不需要管理员权限
+- **免安装版**（`.zip`）：解压后运行 `ShellRover.exe`
 
-首次运行要编译 Rust 部分，需要等几分钟。
+需要 64 位的 Windows 10 1809 或更高版本。
 
-窗口打开后，点「新建主机」保存一台服务器；只想临时连一下，就按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>，输入 `user@host:port`。
+> [!TIP]
+> 程序没有代码签名，第一次运行时 Windows 可能会弹出 SmartScreen 提示。每个版本的发布页都附有 SHA-256，可以用来核对文件。
+
+打开后，点「新建主机」保存一台服务器；只想临时连一下，就按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd>，输入 `user@host:port`。
 
 <h2 id="shortcuts">⌨️ 快捷键</h2>
 
@@ -156,6 +159,16 @@ ext/shellrover-native/     Rust crate：SSH、SFTP、配置、凭据、系统对
 </details>
 
 <h2 id="development">🛠️ 开发</h2>
+
+先装好 [nsh](https://nsh.dev/docs/) 0.11 和 Rust（MSVC 工具链），然后从源码运行：
+
+```sh
+git clone https://github.com/TyrayLabs/ShellRover.git
+cd ShellRover
+nsh run
+```
+
+首次运行要编译 Rust 部分，需要等几分钟。
 
 | 命令 | 作用 |
 | :-- | :-- |
