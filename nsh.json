@@ -1,0 +1,15 @@
+{
+  "name": "ShellRover",
+  "id": "com.example.shellrover",
+  "version": "1.0.0",
+  "build": 1,
+  "icon": "src/assets/app-icon.png",
+  "dependencies": {
+    "shellrover-native": {
+      "path": "ext/shellrover-native"
+    },
+    "tyray-nsh-ui": {
+      "github": "TyrayLabs/tyray-nsh-ui"
+    }
+  }
+}

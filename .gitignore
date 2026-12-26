@@ -1,0 +1,13 @@
+.nsh/
+target/
+
+# Tests against a real server, kept local (e2e.local.*)
+*.local.*
+
+# Local design comparison screenshots
+.shots/
+.playwright-mcp/
+
+# Local only: internal plans, and tests that need a real window or server
+/docs/superpowers/
+/.server-tests/

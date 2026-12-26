@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "shellrover-native",
+      "version": "0.1.0",
+      "path": "ext/shellrover-native",
+      "module": "shellrover-native"
+    },
+    {
+      "name": "tyray-nsh-ui",
+      "version": "0.1.0",
+      "source": "git+https://github.com/TyrayLabs/tyray-nsh-ui",
+      "commit": "aa055b55a7af0ff18d71e63bacba748cfc50570d",
+      "dir": "github.com/TyrayLabs/tyray-nsh-ui/aa055b55a7af",
+      "exports": {
+        "tyray-nsh-ui": "src/index.ts"
+      }
+    }
+  ]
+}
