@@ -1,6 +1,6 @@
 {
   "name": "ShellRover",
-  "id": "com.example.shellrover",
+  "id": "io.github.tyraylabs.shellrover",
   "version": "1.0.0",
   "build": 1,
   "icon": "src/assets/app-icon.png",
