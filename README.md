@@ -163,7 +163,7 @@ scripts/release.ps1        发布脚本
 
 <h2 id="development">🛠️ 开发</h2>
 
-先装好 [nsh](https://nsh.dev/docs/) 0.11 和 Rust（MSVC 工具链），然后从源码运行：
+先装好 [nsh](https://nsh.dev/docs/) 0.11.1 和 Rust（MSVC 工具链），然后从源码运行：
 
 ```sh
 git clone https://github.com/TyrayLabs/ShellRover.git
