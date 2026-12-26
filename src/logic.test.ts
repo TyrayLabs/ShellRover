@@ -23,6 +23,8 @@ import { draggedPaths, localPathOf, shellWords } from "./model/remoteDrag";
 import { dayOf, factRows, factsText, versionLine, type BuildFacts } from "./model/about";
 import { CHANGELOG } from "./model/changelog";
 import { accentTokens, contrast, parseColor } from "./model/accent";
+import { interruptedText, noteLines, updateText } from "./model/update";
+import { cancelDownload, checkUpdates, installUpdate, updater, updateState } from "./store/updates";
 
 // Nothing here may write the user's config.
 setEphemeral(true);
@@ -426,4 +428,54 @@ test("a server's single question for a one-time code is told from a password's",
   expect(isCodePrompt([{ text: "Verification code: ", echo: true }])).toBe(true);
   expect(isCodePrompt([{ text: "Password: ", echo: false }])).toBe(false);
   expect(isCodePrompt([{ text: "Code", echo: true }, { text: "Password", echo: false }])).toBe(false);
+});
+
+// -------------------------------------------------------------- updating
+
+const RELEASE = { version: "9.0.0", notes: "## 新功能\n\n- **终端**更快\n", url: "https://example.com", canInstall: true, shell: false };
+
+test("the release notes read as plain lines, and what an update interrupts is said", () => {
+  expect(noteLines(RELEASE.notes)).toEqual(["新功能", "· 终端更快"]);
+  expect(interruptedText(0, 0)).toBe("");
+  expect(interruptedText(2, 1)).toBe("更新会重新启动应用，断开 2 个会话、中断 1 个传输。");
+});
+
+test("a check finds a newer version or says the app is up to date; a quiet one that fails says nothing", async () => {
+  updateState.set({ kind: "idle" });
+  updater.checkForUpdate = () => Promise.reject(new Error("offline"));
+  expect(await checkUpdates(true)).toBe(false);
+  expect(updateState().kind).toBe("idle");
+  await checkUpdates();
+  expect(updateText(updateState())).toBe("检查更新失败：offline");
+  updater.checkForUpdate = () => Promise.resolve(null);
+  await checkUpdates();
+  expect(updateState().kind).toBe("latest");
+  updater.checkForUpdate = () => Promise.resolve(RELEASE);
+  expect(await checkUpdates()).toBe(true);
+  expect(updateText(updateState())).toBe("有新版本 9.0.0。");
+});
+
+test("an update downloads, installs and restarts; cancelled it can be tried again, and a failure keeps the version", async () => {
+  const found = { version: "9.0.0", notes: "", url: "", canInstall: true };
+  const steps: string[] = [];
+  updater.installAndRestart = async () => void steps.push("install");
+  updater.downloadUpdate = async (onProgress) => {
+    onProgress?.({ received: 1, total: 4 });
+    steps.push(updateText(updateState()));
+  };
+  updateState.set({ kind: "available", found });
+  await installUpdate();
+  expect(steps).toEqual(["正在下载 9.0.0，25%", "install"]);
+
+  updater.downloadUpdate = (_, options) => new Promise((_resolve, reject) => options?.signal?.addEventListener("abort", () => reject(new Error("aborted"))));
+  updateState.set({ kind: "available", found });
+  const running = installUpdate();
+  cancelDownload();
+  await running;
+  expect(updateState().kind).toBe("available");
+
+  updater.downloadUpdate = () => Promise.reject(new Error("SHA-256 不符"));
+  await installUpdate();
+  expect(updateText(updateState())).toBe("更新到 9.0.0 失败：SHA-256 不符");
+  expect(steps.length).toBe(2);
 });

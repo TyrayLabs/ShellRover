@@ -11,7 +11,9 @@ export type AppDialog =
   | { kind: "renameTab"; sessionId: string }
   | { kind: "log"; sessionId: string }
   /** Changing who owns a remote file. */
-  | { kind: "owner"; sessionId: string; path: string };
+  | { kind: "owner"; sessionId: string; path: string }
+  /** The newer version found (`updateState`). */
+  | { kind: "update" };
 
 export const dialog = signal<AppDialog | null>(null);
 

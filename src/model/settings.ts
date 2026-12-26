@@ -11,6 +11,8 @@ export type Settings = {
     launchAtLogin: boolean;
     restoreSessions: boolean;
     minimizeToTray: boolean;
+    /** Looks for a newer version at start and once a day. */
+    checkUpdates: boolean;
     language: string;
   };
   appearance: {
@@ -53,7 +55,7 @@ export const FONT_SIZE_MIN = 9;
 export const FONT_SIZE_MAX = 28;
 
 export const DEFAULT_SETTINGS: Settings = {
-  general: { launchAtLogin: false, restoreSessions: true, minimizeToTray: true, language: "zh-CN" },
+  general: { launchAtLogin: false, restoreSessions: true, minimizeToTray: true, checkUpdates: true, language: "zh-CN" },
   appearance: {
     theme: "system",
     windowsAccent: false,

@@ -221,6 +221,27 @@ test("settings keep what is changed; the terminal's preview takes the scheme cho
   expect(app.accessibility("role:switch[粘贴多行文本前确认]")?.checked).toBe("false");
 });
 
+test("closing the window leaves the app in the tray, its session as it was; it comes back when started again", async () => {
+  const app = await withSession();
+  const visible = () => app.window("main").state()?.visible;
+  expect(visible()).toBe(true);
+  await app.window("main").pressClose();
+  expect(app.quit()).toBe(false);
+  expect(visible()).toBe(false);
+  await app.reopen();
+  expect(visible()).toBe(true);
+  expect(app.texts()).toContain("连接失败");
+  expect(app.count("id:tab:127.0.0.1")).toBe(1);
+});
+
+test("with the tray turned off, closing the window quits", async () => {
+  const app = await fresh();
+  await nav(app, "设置");
+  await app.press("role:switch[关闭窗口后留在系统托盘]");
+  await app.window("main").pressClose();
+  expect(app.quit()).toBe(true);
+});
+
 test("the about page tells this build's facts and copies them", async () => {
   const app = await fresh();
   await nav(app, "设置");
@@ -231,6 +252,16 @@ test("the about page tells this build's facts and copies them", async () => {
   await app.press("复制版本信息");
   expect(app.texts()).toContain("已复制");
   expect(app.clipboard()).toContain("ShellRover 版本 ");
+});
+
+test("the about page offers updates, which a development build cannot take", async () => {
+  const app = await fresh();
+  await nav(app, "设置");
+  await app.press("role:tab[关于]");
+  expect(app.texts()).toContain("开发版不能在线更新。");
+  expect(app.enabled("role:button[检查更新]")).toBe(false);
+  await app.press("role:switch[自动检查更新]");
+  expect(app.accessibility("role:switch[自动检查更新]")?.checked).toBe("false");
 });
 
 test("the transfers button opens its list", async () => {

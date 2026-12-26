@@ -35,6 +35,7 @@
 - 同一份输入同步到多个会话
 - 常用命令存成片段，点一下发送
 - 断线自动重连，保留已有输出
+- 关闭窗口后留在系统托盘，会话继续运行
 - 自选配色、字号和背景图片
 
 </td>
@@ -84,7 +85,7 @@
 - **安装版**（`setup.exe`）：只为当前用户安装，不需要管理员权限
 - **免安装版**（`.zip`）：解压后运行 `ShellRover.exe`
 
-需要 64 位的 Windows 10 1809 或更高版本。
+需要 64 位的 Windows 10 1809 或更高版本。从 1.1.0 起，应用会提醒新版本，可以直接在应用里更新。
 
 > [!TIP]
 > 程序没有代码签名，第一次运行时 Windows 可能会弹出 SmartScreen 提示。每个版本的发布页都附有 SHA-256，可以用来核对文件。
@@ -143,6 +144,8 @@ src/
     dialogs/               对话框
   assets/                  应用图标和 JetBrains Mono 字体
 ext/shellrover-native/     Rust crate：SSH、SFTP、配置、凭据、系统对话框
+release-notes/             每个版本的更新说明
+scripts/release.ps1        发布脚本
 ```
 
 </details>
@@ -186,6 +189,23 @@ Rust 导出给 TSX 的类型声明在首次构建后生成，位于 `.nsh/types/
 
 > [!WARNING]
 > 不要把服务器地址、密码或私钥写进代码和提交。
+
+<details>
+<summary><b>📦 发布新版本</b></summary>
+
+1. 在 `nsh.json` 里改 `version`，并把 `build` 加 1
+2. 写更新说明 `release-notes/<版本号>.md`，应用的更新窗口和发布页都会显示它
+3. 提交并推送到 `main`，然后运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1
+```
+
+脚本会依次运行测试、打包、给更新清单签名，确认后创建 GitHub Release。加上 `-DryRun` 可以只演练，不发布。
+
+签名私钥不在仓库里，默认从 `~\.shellrover-keys\update.secret` 读取。没有它就不能发布在线更新。
+
+</details>
 
 ## 💙 致谢
 

@@ -1,9 +1,14 @@
 {
   "name": "ShellRover",
   "id": "io.github.tyraylabs.shellrover",
-  "version": "1.0.0",
-  "build": 1,
+  "version": "1.1.0",
+  "build": 2,
   "icon": "src/assets/app-icon.png",
+  "singleInstance": true,
+  "updater": {
+    "github": "TyrayLabs/ShellRover",
+    "publicKey": "Plp8sq9HPnPCwNYJmTbV5UKo73XXBCFTwJq1pEuh3xA="
+  },
   "dependencies": {
     "shellrover-native": {
       "path": "ext/shellrover-native"

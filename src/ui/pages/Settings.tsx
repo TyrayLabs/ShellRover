@@ -145,6 +145,14 @@ function Appearance() {
           onChange={(windowsAccent) => set({ windowsAccent })}
         />
       </Section>
+      <Section title="窗口">
+        <SwitchSetting
+          label="关闭窗口后留在系统托盘"
+          note="会话继续运行，点托盘图标重新打开。关掉后，关闭窗口就会退出。"
+          checked={settings().general.minimizeToTray}
+          onChange={(minimizeToTray) => updateSettings("general", { minimizeToTray })}
+        />
+      </Section>
       <Section title="终端" note="也可以在终端里按右键修改。">
         <TerminalPreview />
         <SelectSetting label="配色" value={scheme()} options={SCHEMES} onChange={(terminalScheme) => set({ terminalScheme })} />

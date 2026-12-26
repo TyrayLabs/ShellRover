@@ -2,12 +2,16 @@
 import { appInfo, Image, openUrl, Text, View } from "nsh";
 import { shellInfo } from "nsh/updater";
 import { AppInfo } from "shellrover-native";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Icon, Item, ItemContent, ItemDescription, ItemTitle } from "tyray-nsh-ui";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, Icon, Item, ItemContent, ItemDescription, ItemTitle } from "tyray-nsh-ui";
 import appIcon from "../../assets/app-icon.png";
 import { factRows, factsText, OPEN_SOURCE, versionLine, type BuildFacts } from "../../model/about";
 import { CHANGELOG } from "../../model/changelog";
+import { foundIn, isBusy, updateText } from "../../model/update";
+import { openDialog } from "../../store/dialogs";
+import { settings, updateSettings } from "../../store/settings";
+import { checkUpdates, updateState } from "../../store/updates";
 import { CopyButton, Fact } from "../parts";
-import { Section } from "./rows";
+import { Section, Setting, SwitchSetting } from "./rows";
 
 function buildFacts(): BuildFacts {
   const app = appInfo();
@@ -23,6 +27,36 @@ function buildFacts(): BuildFacts {
   };
 }
 
+/** Looking for a newer version, and the one found. */
+function Updates(props: { development: boolean }) {
+  const found = () => foundIn(updateState());
+  const check = async () => {
+    if (await checkUpdates()) openDialog({ kind: "update" });
+  };
+  return (
+    <Section title="在线更新">
+      <Setting label="新版本" note={props.development ? "开发版不能在线更新。" : updateText(updateState())}>
+        <If
+          when={found()}
+          else={
+            <Button variant="outline" disabled={props.development || isBusy(updateState())} onPress={() => void check()}>
+              检查更新
+            </Button>
+          }
+        >
+          <Button onPress={() => openDialog({ kind: "update" })}>查看更新</Button>
+        </If>
+      </Setting>
+      <SwitchSetting
+        label="自动检查更新"
+        note="启动时和之后每天检查一次，只提醒，不会自动安装。"
+        checked={settings().general.checkUpdates}
+        onChange={(checkUpdates) => updateSettings("general", { checkUpdates })}
+      />
+    </Section>
+  );
+}
+
 export function About() {
   const facts = buildFacts();
   return (
@@ -36,6 +70,7 @@ export function About() {
         </View>
         <CopyButton value={factsText(facts)} label="复制版本信息" />
       </View>
+      <Updates development={facts.development} />
       <Section title="版本信息">
         <View class="gap-2">
           {factRows(facts).map((r) => (

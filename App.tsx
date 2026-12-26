@@ -3,6 +3,7 @@ import { ErrorBoundary, mount, Storage, Text, type Point, View } from "nsh";
 import { displays, Window } from "nsh/desktop";
 import { Button, Toaster } from "tyray-nsh-ui";
 import { followThemeSettings } from "./src/ui/theme";
+import { followTraySetting, hideToTray, staysInTray } from "./src/ui/tray";
 import { setEphemeral, setReadOnly } from "./src/services/persist";
 import { page } from "./src/store/app";
 import { loadAll } from "./src/store/boot";
@@ -92,22 +93,27 @@ void Promise.all([Storage.getItem("dev.ephemeral"), Storage.getItem("dev.readonl
   .catch((e) => console.error("读取配置失败", e))
   .then(() => Storage.getItem("dev.offscreen"))
   .then((offscreen) => {
-    mount(() => (
-      <Window
-        id="main"
-        title="ShellRover"
-        // No system frame: with one, Windows 10 draws a hard dark line along the
-        // window's edges while it is not in front. The app draws its title bar
-        // and caption buttons (Shell); the system still resizes it from its edges.
-        frame="none"
-        titleBar={{ style: "hidden", height: 40 }}
-        // The system's shadow, as other apps have.
-        shadow
-        defaultSize={{ width: 1280, height: 800 }}
-        minSize={{ width: 960, height: 640 }}
-        defaultPosition={offscreen ? offscreenOrigin() : "center"}
-      >
-        <App />
-      </Window>
-    ));
+    mount(() => {
+      followTraySetting();
+      return (
+        <Window
+          id="main"
+          title="ShellRover"
+          // No system frame: with one, Windows 10 draws a hard dark line along the
+          // window's edges while it is not in front. The app draws its title bar
+          // and caption buttons (Shell); the system still resizes it from its edges.
+          frame="none"
+          titleBar={{ style: "hidden", height: 40 }}
+          // The system's shadow, as other apps have.
+          shadow
+          defaultSize={{ width: 1280, height: 800 }}
+          minSize={{ width: 960, height: 640 }}
+          defaultPosition={offscreen ? offscreenOrigin() : "center"}
+          closeOnPress={!staysInTray()}
+          onClosePress={hideToTray}
+        >
+          <App />
+        </Window>
+      );
+    });
   });

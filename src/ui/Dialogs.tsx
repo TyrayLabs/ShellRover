@@ -4,15 +4,17 @@ import { computed, effect, signal, untracked } from "nsh";
 import { CommandDialog, toast } from "tyray-nsh-ui";
 import { toKeystroke } from "../model/keybindings";
 import { appCommands } from "../store/commands";
-import { closeDialog, dialog, type AppDialog } from "../store/dialogs";
+import { closeDialog, dialog, openDialog, type AppDialog } from "../store/dialogs";
 import { lastDeleted, undoDelete, UNDO_DELETE_MS } from "../store/hosts";
 import { activeSession, pendingPaste } from "../store/sessions";
 import { page } from "../store/app";
 import { pendingUpload } from "../store/uploads";
+import { watchForUpdates } from "../store/updates";
 import { PasteConfirmDialog, UploadConflictDialog } from "./dialogs/Confirmations";
 import { HostDialog } from "./dialogs/HostDialog";
 import { SessionPrompt } from "./dialogs/SessionPrompt";
 import { LogDialog, OwnerDialog, QuickConnectDialog, RenameTabDialog, SnippetDialog } from "./dialogs/SmallDialogs";
+import { UpdateDialog } from "./dialogs/UpdateDialog";
 
 function Palette() {
   const commands = computed(appCommands);
@@ -48,6 +50,8 @@ function Opened(props: { d: AppDialog }) {
       return <LogDialog sessionId={d.sessionId} />;
     case "owner":
       return <OwnerDialog sessionId={d.sessionId} path={d.path} />;
+    case "update":
+      return <UpdateDialog />;
   }
 }
 
@@ -68,8 +72,22 @@ function offerUndo() {
   });
 }
 
+/** A newer version found on its own is offered in a toast, which stays until it is answered. */
+function offerUpdates() {
+  watchForUpdates((version) =>
+    toast({
+      id: "update",
+      title: `有新版本 ${version}`,
+      description: "可以现在更新，也可以稍后到「设置 › 关于」里更新。",
+      timeout: null,
+      action: { label: "查看", onPress: () => openDialog({ kind: "update" }) },
+    }),
+  );
+}
+
 export function Dialogs() {
   offerUndo();
+  offerUpdates();
   // The same question stays the same dialog while the session's other state changes.
   const prompt = computed(() => (page() === "workspace" && !dialog() ? (activeSession()?.prompt ?? null) : null));
   return (
