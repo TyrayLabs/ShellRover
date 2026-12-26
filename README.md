@@ -10,6 +10,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-2024-B7410E?style=for-the-badge&logo=rust&logoColor=white)
 [![nsh](https://img.shields.io/badge/nsh-0.11-2997FF?style=for-the-badge)](https://nsh.dev/docs/)
+[![许可证](https://img.shields.io/badge/许可证-Apache--2.0-2EA44F?style=for-the-badge)](LICENSE)
 
 [✨ 功能](#features) ·
 [🚀 快速开始](#quick-start) ·
@@ -182,3 +183,9 @@ ShellRover 建立在这些开源项目之上：
 [russh-sftp](https://github.com/AspectUnk/russh-sftp) ·
 [Lucide](https://github.com/lucide-icons/lucide) ·
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)（[SIL OFL 1.1](src/assets/fonts/OFL.txt)）
+
+## 📄 许可证
+
+Copyright 2026 TyrayLabs。本项目使用 [Apache License 2.0](LICENSE)。
+
+内置的 JetBrains Mono 字体不在此范围内，使用 [SIL OFL 1.1](src/assets/fonts/OFL.txt)。
