@@ -9,7 +9,7 @@ import { hostTarget, parseQuickTarget, type Host } from "../model/host";
 import { newId } from "../model/id";
 import { isMultilinePaste } from "../model/paste";
 import { moveBefore } from "../model/order";
-import { colored, logLine, type LogLevel } from "../services/ansi";
+import { colored, logLine, RESTORE, type LogLevel } from "../services/ansi";
 import { hostPassword, keyPassphraseAccount } from "../services/credentials";
 import { Credentials } from "shellrover-native";
 import { hostById, markConnected } from "./hosts";
@@ -271,6 +271,11 @@ function write(id: string, text: string) {
   else h.pending.push(text);
 }
 
+/** Session `id` is ending while connected: a program in it can no longer clean up its terminal, so this does. */
+function restoreTerminal(id: string) {
+  if (sessionById(id)?.phase === "connected") write(id, RESTORE);
+}
+
 function onEvent(id: string, event: SshEvent) {
   const s = sessionById(id);
   if (!s) return;
@@ -338,6 +343,7 @@ function onClosed(id: string, event: SshEvent) {
   const s = sessionById(id)!;
   const failed = event.level === "error";
   const wasConnected = s.phase === "connected";
+  restoreTerminal(id);
   if (!failed) {
     patch(id, { phase: "closed", prompt: null });
     return;
@@ -484,6 +490,7 @@ export function reconnect(id: string, attempt = 0) {
   h.native.close();
   h.native.dispose();
   h.native = new SshSession();
+  restoreTerminal(id);
   write(id, `\r\n${colored(attempt ? `— 自动重连（第 ${attempt} 次，共 ${MAX_RECONNECTS} 次）—` : "— 重新连接 —", "gray")}\r\n`);
   patch(id, { phase: "connecting", failure: null, prompt: null, reconnect: null, latencyMs: null });
   start(id, (event) => {
@@ -604,5 +611,6 @@ export function disconnectSession(id: string) {
   clearTimeout(h.reconnectTimer);
   h.generation++; // its "closed" event is the user's doing, not a drop
   h.native.close();
+  restoreTerminal(id);
   patch(id, { phase: "closed", reconnect: null, prompt: null });
 }

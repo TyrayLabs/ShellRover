@@ -5,6 +5,13 @@ export type ChangelogEntry = { date: string; changes: string[] };
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-31",
+    changes: [
+      "在 vim、htop 这类程序里断线，重新连接后点击终端不再冒出乱码",
+      "程序接管鼠标时，点击和滚轮直接交给程序，按住 Shift 拖动可以选中文字",
+    ],
+  },
+  {
     date: "2026-12-26",
     changes: [
       "在线更新更稳：安装中断时，会保住已经装好的版本",

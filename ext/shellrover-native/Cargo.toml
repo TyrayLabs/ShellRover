@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-core = "0.11.1"
+nsh-core = "0.12.0"
 dirs = "6"
 keyring = { version = "3", features = ["windows-native", "apple-native", "linux-native"] }
 russh = { version = "=0.55.0", default-features = false, features = ["ring", "flate2", "rsa"] }

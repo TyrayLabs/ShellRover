@@ -1,6 +1,7 @@
 // The app's logic without its UI: the models, the stores and the text the
 // app builds (paths, shortcuts, sizes). `nsh test` runs it headless.
 import { expect, test } from "nsh/test";
+import type { TerminalRef } from "tyray-nsh-ui";
 import { draftOf, emptyDraft, normalizeHost, parsePort, parseQuickTarget, recentFirst, sshCommand, validateDraft, type Host } from "./model/host";
 import { dayAndTime } from "./model/time";
 import { DEFAULT_SETTINGS, mergeSettings } from "./model/settings";
@@ -24,6 +25,7 @@ import { dayOf, factRows, factsText, versionLine, type BuildFacts } from "./mode
 import { CHANGELOG } from "./model/changelog";
 import { accentTokens, contrast, parseColor } from "./model/accent";
 import { interruptedText, noteLines, updateText } from "./model/update";
+import { attachTerminal, closeSession, disconnectSession, quickConnect, reconnect, sessions } from "./store/sessions";
 import { cancelDownload, checkUpdates, installUpdate, updater, updateState } from "./store/updates";
 
 // Nothing here may write the user's config.
@@ -478,4 +480,47 @@ test("an update downloads, installs and restarts; cancelled it can be tried agai
   await installUpdate();
   expect(updateText(updateState())).toBe("更新到 9.0.0 失败：SHA-256 不符");
   expect(steps.length).toBe(2);
+});
+
+// ------------------------------------------------------------- sessions
+
+/** A connection starts a moment after it is asked for; ending it before that is not what is tested. */
+const started = () => new Promise((r) => setTimeout(r, 20));
+
+/** A session the store takes for a connected one (nothing listens on port 1), and what its terminal is sent. */
+async function connectedSession() {
+  const id = quickConnect("root@127.0.0.1:1")!;
+  await started();
+  const sent: string[] = [];
+  attachTerminal(id, { write: (text: string) => void sent.push(text) } as unknown as TerminalRef);
+  sessions.set(sessions().map((s) => (s.id === id ? { ...s, phase: "connected" as const } : s)));
+  return { id, output: () => sent.join("") };
+}
+
+/** Where the output takes back the mouse modes a program like vim or htop had set; -1: nowhere. */
+const mouseBackAt = (output: string) => output.search(/\x1b\[\?1000;1002;1003;1005;1006;1015l/);
+
+test("a dropped connection takes the terminal back from the program that had it, before saying so", async () => {
+  const { id, output } = await connectedSession();
+  const deadline = Date.now() + 10000;
+  while (sessions().find((s) => s.id === id)?.failure?.kind !== "lost" && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
+  const said = output();
+  closeSession(id);
+  expect(mouseBackAt(said)).toBeGreaterThanOrEqual(0);
+  // In red, on the screen the program was started from.
+  expect(said.lastIndexOf("\x1b[31m")).toBeGreaterThan(mouseBackAt(said));
+});
+
+test("disconnecting or reconnecting a connected session takes the terminal back too", async () => {
+  const left = await connectedSession();
+  disconnectSession(left.id);
+  expect(mouseBackAt(left.output())).toBeGreaterThanOrEqual(0);
+  closeSession(left.id);
+
+  const again = await connectedSession();
+  reconnect(again.id);
+  expect(mouseBackAt(again.output())).toBeGreaterThanOrEqual(0);
+  expect(again.output().indexOf("重新连接")).toBeGreaterThan(mouseBackAt(again.output()));
+  await started();
+  closeSession(again.id);
 });

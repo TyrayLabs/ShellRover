@@ -11,10 +11,14 @@ fn git(args: &[&str]) -> Option<String> {
     out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned())
 }
 
-/// The version `Cargo.toml` pins russh to (`"=0.55.0"`).
+/// The version `Cargo.toml` pins russh to (`"=0.55.0"`). nsh builds the crate
+/// from a manifest it generates, which quotes the names (`"russh" = …`).
 fn russh_version() -> String {
     let manifest = std::fs::read_to_string("Cargo.toml").expect("Cargo.toml");
-    let line = manifest.lines().find(|l| l.starts_with("russh = ")).expect("russh in Cargo.toml");
+    let line = manifest
+        .lines()
+        .find(|l| l.starts_with("russh = ") || l.starts_with("\"russh\" = "))
+        .expect("russh in Cargo.toml");
     let from = line.find("\"=").expect("russh pinned to one version (\"=x.y.z\")") + 2;
     line[from..].split('"').next().unwrap().to_owned()
 }

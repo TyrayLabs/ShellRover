@@ -4,6 +4,14 @@
 const CSI = "\x1b[";
 const RESET = `${CSI}0m`;
 
+/**
+ * Takes the terminal back from a program that ended without cleaning up
+ * (vim, htop): leaves its full screen, bracketed paste and mouse modes, shows
+ * the cursor, resets colors. With the mouse still the program's, each click
+ * after a reconnect would type garbage into the new shell.
+ */
+export const RESTORE = `${CSI}?1049l${CSI}?2004l${CSI}?1000;1002;1003;1005;1006;1015l${CSI}?25h${RESET}`;
+
 const COLORS = { red: 31, green: 32, yellow: 33, cyan: 36, gray: 90 } as const;
 
 export function colored(text: string, color: keyof typeof COLORS): string {

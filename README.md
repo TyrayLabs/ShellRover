@@ -10,7 +10,7 @@
 ![平台](https://img.shields.io/badge/平台-Windows-0078D4?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-2024-B7410E?style=for-the-badge&logo=rust&logoColor=white)
-[![nsh](https://img.shields.io/badge/nsh-0.11-2997FF?style=for-the-badge)](https://nsh.dev/docs/)
+[![nsh](https://img.shields.io/badge/nsh-0.12-2997FF?style=for-the-badge)](https://nsh.dev/docs/)
 [![许可证](https://img.shields.io/badge/许可证-Apache--2.0-2EA44F?style=for-the-badge)](LICENSE)
 
 [✨ 功能](#features) ·
@@ -163,7 +163,7 @@ scripts/release.ps1        发布脚本
 
 <h2 id="development">🛠️ 开发</h2>
 
-先装好 [nsh](https://nsh.dev/docs/) 0.11.1 和 Rust（MSVC 工具链），然后从源码运行：
+先装好 [nsh](https://nsh.dev/docs/) 0.12.0 和 Rust（MSVC 工具链），然后从源码运行：
 
 ```sh
 git clone https://github.com/TyrayLabs/ShellRover.git
